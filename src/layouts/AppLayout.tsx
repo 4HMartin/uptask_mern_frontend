@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
 import Logo from "@/components/Logo.tsx";
 import NavMenu from "@/components/NavMenu.tsx";
 
@@ -24,6 +25,11 @@ export default function AppLayout(){
                     UpTask practice project by Heber Martin Rodriguez [4hmartin.com] - {new Date().getFullYear()}
                 </p>
             </footer>
+
+            <ToastContainer
+                pauseOnHover={false}
+                pauseOnFocusLoss={false}
+            />
         </>
     )
 }
