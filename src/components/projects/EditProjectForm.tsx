@@ -1,9 +1,10 @@
 import type {Project, ProjectFormData} from "@/types/index.ts";
 import {useForm} from "react-hook-form";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import ProjectForm from "@/components/projects/ProjectForm.tsx";
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {updateProject} from "@/api/ProjectAPI.ts";
+import {toast} from "react-toastify";
 
 type EditProjectFormProps = {
     data: ProjectFormData;
@@ -11,6 +12,9 @@ type EditProjectFormProps = {
 }
 
 export default function EditProjectForm({ data, projectId }: EditProjectFormProps) {
+
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     const {
         register,
@@ -24,19 +28,20 @@ export default function EditProjectForm({ data, projectId }: EditProjectFormProp
 
     const {mutate} = useMutation({
         mutationFn: updateProject,
-        onError: () => {
-
+        onError: (error) => {
+            toast.error(error.message);
         },
-        onSuccess: () => {
-
+        onSuccess: (data) => {
+            // Invalidate and refetch
+            queryClient.invalidateQueries({ queryKey: ['projects']});
+            queryClient.invalidateQueries({ queryKey: ['editProject', projectId]});
+            toast.success(data);
+            navigate("/");
         }
     })
 
     const handleForm = (formData: ProjectFormData) => {
-        const data = {
-            formData,
-            projectId
-        }
+        const data = { formData, projectId }
         mutate(data)
     }
 

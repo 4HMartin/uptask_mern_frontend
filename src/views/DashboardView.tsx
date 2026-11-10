@@ -2,14 +2,27 @@ import { Fragment } from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react';
 import { EllipsisVerticalIcon } from '@heroicons/react/20/solid';
 import { Link } from 'react-router-dom';
-import { useQuery } from "@tanstack/react-query";
-import { getProjects } from "@/api/ProjectAPI.ts";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {deleteProject, getProjects} from "@/api/ProjectAPI.ts";
+import {toast} from "react-toastify";
 
 export default function DashboardView() {
 
+    const queryClient = useQueryClient();
     const { data, isLoading } = useQuery({
         queryKey: ['projects'],
         queryFn: getProjects
+    })
+
+    const { mutate } = useMutation({
+        mutationFn: deleteProject,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ['projects'] });
+            toast.success(data);
+        }
     })
 
     if (isLoading) return 'Loading...';
@@ -75,7 +88,7 @@ export default function DashboardView() {
                                                 <button
                                                     type='button'
                                                     className='block px-3 py-1 text-sm leading-6 text-red-500'
-                                                    onClick={() => { }}
+                                                    onClick={() => { mutate(project._id) }}
                                                 >
                                                     Delete Project
                                                 </button>
