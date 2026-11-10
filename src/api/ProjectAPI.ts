@@ -1,11 +1,62 @@
 import api from "@/lib/axios";
-import type {ProjectFormData} from "../types";
+import {dashboardProjectSchema, ProjectSchema, type ProjectFormData, type Project} from "../types";
 import {isAxiosError} from "axios";
 
+// POST - CREATE A NEW PROJECT
 export async function createProject(formData: ProjectFormData) {
     try {
         const { data } = await api.post("/projects", formData);
         return data;
+    } catch (error) {
+        if(isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error });
+        }
+    }
+}
+
+// GET - GET ALL PROJECTS
+export async function getProjects(){
+    try {
+        const { data } = await api.get("/projects");
+        const response = dashboardProjectSchema.safeParse(data);
+        if (response.success) {
+            return response.data;
+        }
+    } catch (error) {
+        if(isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error });
+        }
+    }
+}
+
+// GET - GET PROJECT BY ID
+export async function getProjectById(projectId: Project['_id']){
+    try {
+        const { data } = await api.get(`/projects/${projectId}`);
+        const response = ProjectSchema.safeParse(data);
+        if (response.success) {
+            return response.data;
+        }
+    } catch (error) {
+        if(isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error });
+        }
+    }
+}
+
+// PUT - UPDATE A PROJECT
+type ProjectAPIType = {
+    formData: ProjectFormData;
+    projectId: Project['_id'];
+}
+
+export async function updateProject({ formData, projectId }: ProjectAPIType) {
+    try {
+        const { data } = await api.put(`/projects/${projectId}`, formData);
+        const response = ProjectSchema.safeParse(data);
+        if (response.success) {
+            return response.data;
+        }
     } catch (error) {
         if(isAxiosError(error) && error.response) {
             throw new Error(error.response.data.error, { cause: error });
