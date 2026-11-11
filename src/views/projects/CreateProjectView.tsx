@@ -2,7 +2,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {useForm} from "react-hook-form";
 import ProjectForm from "@/components/projects/ProjectForm.tsx";
 import {useMutation} from "@tanstack/react-query";
-import type {ProjectFormData} from "../types";
+import type {ProjectFormData} from "@/types/index.ts";
 import {createProject} from "@/api/ProjectAPI.ts";
 import {toast} from "react-toastify";
 
