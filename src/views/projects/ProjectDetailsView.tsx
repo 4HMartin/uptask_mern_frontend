@@ -1,7 +1,9 @@
-import {Navigate, useNavigate, useParams} from "react-router-dom";
+import {Link, Navigate, useNavigate, useParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
-import {getProjectById} from "@/api/ProjectAPI.ts";
-import AddTaskModal from "@/components/tasks/AddTaskModal.tsx";
+import {getProjectById} from "../../api/ProjectAPI.ts";
+import AddTaskModal from "../../components/tasks/AddTaskModal.tsx";
+import TaskList from "../../components/tasks/TaskList.tsx";
+import EditTaskData from "@/components/tasks/EditTaskData.tsx";
 
 export default function ProjectDetailsVeiw() {
 
@@ -20,7 +22,10 @@ export default function ProjectDetailsVeiw() {
     if (isError) return <Navigate to={'/404'} />
     if (data) return (
         <>
-            <h1 className={"text-5xl font-black"}>{data.projectName}</h1>
+            <Link to={'/'} className={"text-slate-700 hover:text-purple-500 transition-colors"}>
+                {'< '}Back to projects
+            </Link>
+            <h1 className={"text-5xl font-black mt-2"}>{data.projectName}</h1>
             <p className={"text-2xl font-light text-gray-500 mt-5"}>{data.description}</p>
 
             <nav className={"my-5 flex gap-3"}>
@@ -32,8 +37,9 @@ export default function ProjectDetailsVeiw() {
                     Add Task
                 </button>
             </nav>
-
+            <TaskList tasks={data.tasks} />
             <AddTaskModal />
+            <EditTaskData />
         </>
     )
 }

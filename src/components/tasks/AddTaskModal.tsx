@@ -6,14 +6,58 @@ import {
     DialogPanel,
     DialogTitle,
 } from "@headlessui/react";
-import {useLocation, useNavigate} from "react-router-dom";
+import {useLocation, useNavigate, useParams} from "react-router-dom";
+import {useForm} from "react-hook-form";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import TaskForm from "./TaskForm.tsx";
+import type {TaskFormData} from "../../types";
+import {createTask} from "../../api/TaskAPI.ts";
+import {toast} from "react-toastify";
 
 export default function AddTaskModal() {
 
+    const queryClient = useQueryClient();
+
+    /** Check if modal exits */
     const navigate = useNavigate();
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const showModal = queryParams.get("newTask") ? true : false;
+
+    /** Obtain projectId from URL */
+    const params = useParams();
+    const projectId = params.projectId!;
+
+    const initialValues: TaskFormData = {
+        name: '',
+        description: '',
+    }
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset
+    } = useForm({defaultValues: initialValues});
+
+    // Mutation - Create task
+    const { mutate } = useMutation({
+        mutationFn: createTask,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({queryKey: ['editProject', projectId]});
+            toast.success(data);
+            reset();
+            navigate(location.pathname, { replace: true });
+        }
+    })
+
+    const handleCreateTask = (formData: TaskFormData) => {
+        const data = { formData, projectId };
+        mutate(data);
+    }
 
     return (
         <>
@@ -44,13 +88,26 @@ export default function AddTaskModal() {
                             >
                                 <DialogPanel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all p-16">
                                     <DialogTitle as="h3" className="font-black text-4xl my-5">
-                                        Nueva Tarea
+                                        New Task
                                     </DialogTitle>
 
                                     <p className="text-xl font-bold">
-                                        Llena el formulario y crea {""}
-                                        <span className="text-fuchsia-600">una tarea</span>
+                                        Fill the form and {""}
+                                        <span className="text-fuchsia-600">create a task</span>
                                     </p>
+
+                                    <form
+                                        className={"mt-10 space-y-3"}
+                                        noValidate
+                                        onSubmit={handleSubmit(handleCreateTask)}
+                                    >
+                                        <TaskForm errors={errors} register={register} />
+                                        <input
+                                            type="submit"
+                                            value="Save Task"
+                                            className={"bg-fuchsia-600 hover:bg-fuchsia-700 w-full p-3 text-white uppercase font-bold cursor-pointer transition-colors"}
+                                        />
+                                    </form>
                                 </DialogPanel>
                             </TransitionChild>
                         </div>

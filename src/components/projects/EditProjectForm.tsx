@@ -48,7 +48,10 @@ export default function EditProjectForm({ data, projectId }: EditProjectFormProp
     return (
         <>
             <div className={"max-w-3xl mx-auto"}>
-                <h1 className={"text-5xl font-black"}>
+                <Link to={'/'} className={"text-slate-700 hover:text-purple-500 transition-colors"}>
+                    {'< '}Back to projects
+                </Link>
+                <h1 className={"text-5xl font-black mt-2"}>
                     Edit project
                 </h1>
                 <p className={"text-2xl font-light text-gray-500 mt-5"}>

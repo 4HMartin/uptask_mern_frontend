@@ -1,11 +1,24 @@
 import {z} from 'zod';
 
+/** TASKS */
+export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
+export const TaskSchema = z.object({
+    _id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    project: z.string(),
+    status: TaskStatusSchema
+});
+export type Task = z.infer<typeof TaskSchema>;
+export type TaskFormData = Pick<Task, "name" | "description">;
+
 /** PROJECTS */
 export const ProjectSchema = z.object({
     _id: z.string(),
     projectName: z.string(),
     clientName: z.string(),
     description: z.string(),
+    tasks: z.array(TaskSchema)
 });
 export const dashboardProjectSchema = z.array(
     ProjectSchema.pick({
@@ -18,4 +31,3 @@ export const dashboardProjectSchema = z.array(
 
 export type Project = z.infer<typeof ProjectSchema>;
 export type ProjectFormData = Pick<Project, 'projectName' | 'clientName' | 'description'>;
-
