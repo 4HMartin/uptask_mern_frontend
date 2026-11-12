@@ -1,6 +1,6 @@
 import api from "../lib/axios.ts";
 import { isAxiosError } from "axios";
-import type {Project, Task, TaskFormData} from "../types";
+import {type Project, type Task, type TaskFormData, TaskSchema} from "../types";
 
 // SHARED TYPE - USE UTILITY FN PICK
 type TaskAPI = {
@@ -27,7 +27,10 @@ export async function getTaskById({ projectId, taskId }: Pick<TaskAPI, 'projectI
     try {
         const url = `/projects/${projectId}/tasks/${taskId}`;
         const { data } = await api.get(url);
-        return data;
+        const response = TaskSchema.safeParse(data);
+        if(response.success) {
+            return response.data;
+        }
     } catch (error) {
         if (isAxiosError(error) && error.response) {
             throw new Error(error.response.data.error, { cause: error })
@@ -41,6 +44,19 @@ export async function updateTask({ projectId, taskId, formData }: Pick<TaskAPI, 
         const url = `/projects/${projectId}/tasks/${taskId}`;
         const { data } = await api.put(url, formData);
         console.log('## data: ', data);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error })
+        }
+    }
+}
+
+// DELETE - DELETE A TASK
+export async function deleteTask({ projectId, taskId }: Pick<TaskAPI, 'projectId' | 'taskId'>) {
+    try {
+        const url = `/projects/${projectId}/tasks/${taskId}`;
+        const { data } = await api.delete(url);
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {

@@ -1,9 +1,10 @@
 import {Link, Navigate, useNavigate, useParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
-import {getProjectById} from "../../api/ProjectAPI.ts";
+import {getProjectById} from "@/api/ProjectAPI.ts";
 import AddTaskModal from "../../components/tasks/AddTaskModal.tsx";
 import TaskList from "../../components/tasks/TaskList.tsx";
 import EditTaskData from "@/components/tasks/EditTaskData.tsx";
+import TaskModalDetails from "@/components/tasks/TaskModalDetails.tsx";
 
 export default function ProjectDetailsVeiw() {
 
@@ -13,7 +14,7 @@ export default function ProjectDetailsVeiw() {
     const projectId = params.projectId!;
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ['editProject', projectId],
+        queryKey: ['project', projectId],
         queryFn: () => getProjectById(projectId),
         retry: false
     })
@@ -40,6 +41,7 @@ export default function ProjectDetailsVeiw() {
             <TaskList tasks={data.tasks} />
             <AddTaskModal />
             <EditTaskData />
+            <TaskModalDetails />
         </>
     )
 }
