@@ -1,16 +1,52 @@
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@headlessui/react";
 import { Fragment } from "react";
-import {useNavigate} from "react-router-dom";
-// import type {Task} from "@/types";
+import {useNavigate, useParams} from "react-router-dom";
+import type {Task, TaskFormData} from "@/types";
+import {useForm} from "react-hook-form";
+import TaskForm from "@/components/tasks/TaskForm.tsx";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {updateTask} from "@/api/TaskAPI.ts";
+import {toast} from "react-toastify";
 
-// type EditTaskModalProps = {
-//     task: Task;
-// }
+type EditTaskModalProps = {
+    data: Task;
+    taskId: Task['_id'];
+}
 
-export default function EditTaskModal() {
+export default function EditTaskModal({ data, taskId }: EditTaskModalProps) {
 
     const navigate = useNavigate();
-    // console.log(task);
+
+    // Obtain projectId
+    const params = useParams();
+    const projectId = params.projectId!;
+
+    const {register, handleSubmit, reset, formState: {errors}} = useForm<TaskFormData>({
+        defaultValues: {
+            name: data.name,
+            description: data.description
+        }
+    });
+
+    const queryClient = useQueryClient();
+    const { mutate } = useMutation({
+        mutationFn: updateTask,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ['editProject', projectId]});
+            toast.success(data);
+            reset();
+            navigate(location.pathname, { replace: true });
+        }
+    })
+
+    const handleEditTask = (formData: TaskFormData) => {
+        const data = { projectId, taskId, formData };
+        // console.log(data);
+        mutate(data);
+    }
 
     return (
         <Transition appear show={true} as={Fragment}>
@@ -52,10 +88,11 @@ export default function EditTaskModal() {
 
                                 <form
                                     className="mt-10 space-y-3"
+                                    onSubmit={handleSubmit(handleEditTask)}
                                     noValidate
                                 >
 
-
+                                    <TaskForm register={register} errors={errors} />
 
                                     <input
                                         type="submit"
