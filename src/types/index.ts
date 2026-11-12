@@ -2,12 +2,15 @@ import {z} from 'zod';
 
 /** TASKS */
 export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
+export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 export const TaskSchema = z.object({
     _id: z.string(),
     name: z.string(),
     description: z.string(),
     project: z.string(),
-    status: TaskStatusSchema
+    status: TaskStatusSchema,
+    createdAt: z.string(),
+    updatedAt: z.string(),
 });
 export type Task = z.infer<typeof TaskSchema>;
 export type TaskFormData = Pick<Task, "name" | "description">;

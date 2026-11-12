@@ -7,6 +7,7 @@ type TaskAPI = {
     formData: TaskFormData;
     projectId: Project['_id'];
     taskId: Task['_id'];
+    status: Task['status'];
 }
 
 // POST - CREATE A NEW TASK
@@ -43,7 +44,6 @@ export async function updateTask({ projectId, taskId, formData }: Pick<TaskAPI, 
     try {
         const url = `/projects/${projectId}/tasks/${taskId}`;
         const { data } = await api.put(url, formData);
-        console.log('## data: ', data);
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
@@ -57,6 +57,19 @@ export async function deleteTask({ projectId, taskId }: Pick<TaskAPI, 'projectId
     try {
         const url = `/projects/${projectId}/tasks/${taskId}`;
         const { data } = await api.delete(url);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error })
+        }
+    }
+}
+
+// POST - UPDATE TASK STATUS
+export async function updateStatus({ projectId, taskId, status }: Pick<TaskAPI, 'projectId' | 'taskId' | 'status'>) {
+    try {
+        const url = `/projects/${projectId}/tasks/${taskId}/status`;
+        const { data } = await api.post<string>(url, {status});
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {

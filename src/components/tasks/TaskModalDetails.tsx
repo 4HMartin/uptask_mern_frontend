@@ -1,9 +1,12 @@
 import { Fragment } from 'react';
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
 import {Navigate, useNavigate, useParams} from "react-router-dom";
-import {useQuery} from "@tanstack/react-query";
-import {getTaskById} from "@/api/TaskAPI.ts";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {getTaskById, updateStatus} from "@/api/TaskAPI.ts";
 import {toast} from "react-toastify";
+import {formatDate} from "@/utils/utils.ts";
+import {statusTranslations} from "@/locales";
+import type {TaskStatus} from "@/types";
 
 export default function TaskModalDetails() {
 
@@ -21,6 +24,25 @@ export default function TaskModalDetails() {
         queryFn: () => getTaskById({projectId, taskId}),
         enabled: !!taskId
     });
+
+    const queryClient = useQueryClient();
+    const { mutate } = useMutation({
+        mutationFn: updateStatus,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            toast.success(data);
+            queryClient.invalidateQueries({ queryKey: ['project', projectId] });
+            queryClient.invalidateQueries({ queryKey: ['task', taskId] });
+        }
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const status = e.target.value as TaskStatus;
+        const data = { projectId, taskId, status };
+        mutate(data);
+    }
 
     if (isError) {
         toast.error(error.message, {toastId: 'taskError'});
@@ -55,8 +77,12 @@ export default function TaskModalDetails() {
                                 leaveTo="opacity-0 scale-95"
                             >
                                 <DialogPanel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all p-16">
-                                    <p className='text-sm text-slate-400'>Added on: </p>
-                                    <p className='text-sm text-slate-400'>Last updated: </p>
+                                    <p className='text-sm text-slate-400'>
+                                        Added on: {formatDate(data.createdAt)}
+                                    </p>
+                                    <p className='text-sm text-slate-400'>
+                                        Last updated: {formatDate(data.updatedAt)}
+                                    </p>
                                     <DialogTitle
                                         as="h3"
                                         className="font-black text-4xl text-slate-600 my-5"
@@ -64,7 +90,18 @@ export default function TaskModalDetails() {
                                     </DialogTitle>
                                     <p className='text-lg text-slate-500 mb-2'>{data.description}</p>
                                     <div className='my-5 space-y-3'>
-                                        <label className='font-bold'>{data.status}</label>
+                                        <label className='font-bold'>Actual status:</label>
+
+                                        <select
+                                            name="Select status"
+                                            className={"w-full capitalize p-3 bg-white border border-gray-300"}
+                                            defaultValue={data.status}
+                                            onChange={handleChange}
+                                        >
+                                            {Object.entries(statusTranslations).map(([key, value]) => (
+                                                <option key={key} value={key}>{ value }</option>
+                                            ))}
+                                        </select>
                                     </div>
                                 </DialogPanel>
                             </TransitionChild>
