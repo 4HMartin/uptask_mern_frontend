@@ -1,5 +1,16 @@
 import {z} from 'zod';
 
+/** AUTH & USERS */
+export const authSchema = z.object({
+    name: z.string(),
+    email: z.email(),
+    password: z.string(),
+    password_confirmation: z.string(),
+})
+export type Auth = z.infer<typeof authSchema>;
+export type UserLoginForm = Pick<Auth, 'email' | 'password'>
+export type UserRegistrationForm = Pick<Auth, 'name' | 'email' | 'password' | 'password_confirmation'>
+
 /** TASKS */
 export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
