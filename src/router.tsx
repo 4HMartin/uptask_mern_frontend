@@ -4,6 +4,8 @@ import DashboardView from "./views/DashboardView.tsx";
 import CreateProjectView from "@/views/projects/CreateProjectView.tsx";
 import EditProjectView from "@/views/projects/EditProjectView.tsx";
 import ProjectDetailsView from "@/views/projects/ProjectDetailsView.tsx";
+import AuthLayout from "@/layouts/AuthLayout.tsx";
+import LoginView from "@/views/auth/LoginView.tsx";
 
 export default function Router(){
     return (
@@ -14,6 +16,9 @@ export default function Router(){
                     <Route path="/projects/create" element={<CreateProjectView />} />
                     <Route path="/projects/:projectId" element={<ProjectDetailsView />} />
                     <Route path="/projects/:projectId/edit" element={<EditProjectView />} />
+                </Route>
+                <Route element={<AuthLayout />}>
+                    <Route path="/auth/login" element={<LoginView />} />
                 </Route>
             </Routes>
         </BrowserRouter>
