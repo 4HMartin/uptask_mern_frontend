@@ -1,19 +1,30 @@
-import { Link } from "react-router-dom";
-import { PinInput, PinInputField } from "@chakra-ui/pin-input";
+import {Link} from "react-router-dom";
+import {PinInput, PinInputField} from "@chakra-ui/pin-input";
 import {useState} from "react";
 import type {ConfirmToken} from "@/types";
+import {useMutation} from "@tanstack/react-query";
+import {confirmAccount} from "@/api/AuthAPI.ts";
+import {toast} from "react-toastify";
 
 export default function ConfirmAccountView() {
 
     const [token, setToken] = useState<ConfirmToken['token']>("");
 
+    const {mutate} = useMutation({
+        mutationFn: confirmAccount,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            toast.success(data);
+        }
+    })
+
     const handleChange = (token: ConfirmToken['token']) => {
         setToken(token);
     }
 
-    const handleComplete = (token: ConfirmToken['token']) => {
-        console.log(token);
-    }
+    const handleComplete = (token: ConfirmToken['token']) => mutate({token})
 
     return (
         <>
@@ -30,13 +41,13 @@ export default function ConfirmAccountView() {
                 >6 digit code</label>
 
                 <div className={"flex justify-center gap-3"}>
-                    <PinInput value={token} onChange={handleChange} onComplete={handleComplete} >
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
-                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                    <PinInput value={token} onChange={handleChange} onComplete={handleComplete}>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"}/>
                     </PinInput>
                 </div>
             </form>

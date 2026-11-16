@@ -1,5 +1,5 @@
 import api from "@/lib/axios.ts";
-import type {UserRegistrationForm} from "@/types";
+import type {UserRegistrationForm, ConfirmToken} from "@/types";
 import {isAxiosError} from "axios";
 
 // POST - CREATE AN ACCOUNT
@@ -7,6 +7,19 @@ export async function createAccount(formData: UserRegistrationForm) {
     try {
         const url = "/auth/create-account";
         const { data } = await api.post<string>(url, formData);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+           throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// POST - CONFIRM AN ACCOUNT BY CHECKING THE TOKEN
+export async function confirmAccount(token: ConfirmToken) {
+    try {
+        const url = "/auth/confirm-account";
+        const { data } = await api.post<string>(url, token);
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
