@@ -1,7 +1,19 @@
 import { Link } from "react-router-dom";
+import { PinInput, PinInputField } from "@chakra-ui/pin-input";
+import {useState} from "react";
+import type {ConfirmToken} from "@/types";
 
 export default function ConfirmAccountView() {
 
+    const [token, setToken] = useState<ConfirmToken['token']>("");
+
+    const handleChange = (token: ConfirmToken['token']) => {
+        setToken(token);
+    }
+
+    const handleComplete = (token: ConfirmToken['token']) => {
+        console.log(token);
+    }
 
     return (
         <>
@@ -14,9 +26,19 @@ export default function ConfirmAccountView() {
                 className="space-y-8 p-10 bg-white mt-10"
             >
                 <label
-                    className="font-normal text-2xl text-center block"
+                    className="font-normal text-2xl text-center block capitalize"
                 >6 digit code</label>
 
+                <div className={"flex justify-center gap-3"}>
+                    <PinInput value={token} onChange={handleChange} onComplete={handleComplete} >
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                        <PinInputField className={"w-10 h-10 p-3 rounded-lg border-gray-300 border placeholder-white"} />
+                    </PinInput>
+                </div>
             </form>
 
             <nav className="mt-10 flex flex-col space-y-4">
@@ -27,7 +49,6 @@ export default function ConfirmAccountView() {
                     Request a new code.
                 </Link>
             </nav>
-
         </>
     )
 }
