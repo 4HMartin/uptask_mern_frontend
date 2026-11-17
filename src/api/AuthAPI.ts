@@ -1,5 +1,12 @@
 import api from "@/lib/axios.ts";
-import type {UserRegistrationForm, ConfirmToken, RequestConfirmationCodeForm, UserLoginForm} from "@/types";
+import type {
+    UserRegistrationForm,
+    ConfirmToken,
+    RequestConfirmationCodeForm,
+    UserLoginForm,
+    ForgotPasswordForm,
+    NewPasswordForm
+} from "@/types";
 import {isAxiosError} from "axios";
 
 // POST - CREATE AN ACCOUNT
@@ -28,7 +35,7 @@ export async function confirmAccount(token: ConfirmToken) {
     }
 }
 
-// POST - CONFIRM AN ACCOUNT BY CHECKING THE TOKEN
+// POST - REQUEST CONFIRMATION TOKEN
 export async function requestConfirmationCode(formData: RequestConfirmationCodeForm) {
     try {
         const url = "/auth/request-code";
@@ -45,6 +52,45 @@ export async function requestConfirmationCode(formData: RequestConfirmationCodeF
 export async function authenticateUser(formData: UserLoginForm) {
     try {
         const url = `/auth/login`;
+        const { data } = await api.post<string>(url, formData);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// POST - FORGOT PASSWORD WORKFLOW
+export async function forgotPassword(formData: ForgotPasswordForm) {
+    try {
+        const url = `/auth/forgot-password`;
+        const { data } = await api.post<string>(url, formData);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// POST - VALIDATE TOKEN
+export async function validateToken(token: ConfirmToken) {
+    try {
+        const url = `/auth/validate-token`;
+        const { data } = await api.post<string>(url, token);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// POST - UPDATE PASSWORD WITH TOKEN
+export async function updatePasswordWithToken({token, formData}: {token: ConfirmToken['token'], formData: NewPasswordForm}) {
+    try {
+        const url = `/auth/update-password/${token}`;
         const { data } = await api.post<string>(url, formData);
         return data;
     } catch (error) {
