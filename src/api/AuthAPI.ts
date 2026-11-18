@@ -53,6 +53,8 @@ export async function authenticateUser(formData: UserLoginForm) {
     try {
         const url = `/auth/login`;
         const { data } = await api.post<string>(url, formData);
+        // Save jwt on localStorage
+        localStorage.setItem("AUTH_TOKEN", data);
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
@@ -92,6 +94,19 @@ export async function updatePasswordWithToken({token, formData}: {token: Confirm
     try {
         const url = `/auth/update-password/${token}`;
         const { data } = await api.post<string>(url, formData);
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// GET - GET USER INFO
+export async function getUser() {
+    try {
+        const { data } = await api.get("/auth/user");
+        console.log(data);
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {

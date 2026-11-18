@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import {dashboardProjectSchema, ProjectSchema, type ProjectFormData, type Project} from "../types";
+import {dashboardProjectSchema, ProjectSchema, type ProjectFormData, type Project} from "@/types";
 import {isAxiosError} from "axios";
 
 // POST - CREATE A NEW PROJECT
