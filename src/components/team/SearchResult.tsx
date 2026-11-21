@@ -6,9 +6,10 @@ import {useParams} from "react-router-dom";
 
 type SearchResultProps = {
     user: TeamMember
+    reset: () => void;
 }
 
-export default function SearchResult({ user }: SearchResultProps) {
+export default function SearchResult({ user, reset }: SearchResultProps) {
 
     const params = useParams();
     const projectId = params.projectId!;
@@ -20,6 +21,7 @@ export default function SearchResult({ user }: SearchResultProps) {
         },
         onSuccess: (data) => {
             toast.success(data);
+            reset();
         }
     })
 

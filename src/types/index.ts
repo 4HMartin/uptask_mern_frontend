@@ -66,5 +66,6 @@ export const teamMemberSchema = userSchema.pick({
     email: true,
     name: true,
 });
+export const teamMembersSchema = z.array(teamMemberSchema);
 export type TeamMember = z.infer<typeof teamMemberSchema>;
 export type TeamMemberForm = Pick<TeamMember, 'email'>;

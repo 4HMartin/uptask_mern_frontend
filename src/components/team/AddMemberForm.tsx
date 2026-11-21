@@ -28,6 +28,11 @@ export default function AddMemberForm() {
         mutation.mutate({projectId, formData});
     }
 
+    const resetData = () => {
+        reset();
+        mutation.reset();
+    }
+
     return (
         <>
             <form
@@ -69,7 +74,7 @@ export default function AddMemberForm() {
             <div className="w-full flex flex-col items-center justify-center mt-8">
                 {mutation.isPending && <Spinner/>}
                 {mutation.error && <p className={"text-center"}>{mutation.error.message}</p>}
-                {mutation.data && <SearchResult user={mutation.data} />}
+                {mutation.data && <SearchResult user={mutation.data} reset={resetData} />}
             </div>
         </>
     )
