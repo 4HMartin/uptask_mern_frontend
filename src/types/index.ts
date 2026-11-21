@@ -16,6 +16,15 @@ export type ForgotPasswordForm = Pick<Auth, 'email'>
 export type ConfirmToken = Pick<Auth, 'token'>
 export type NewPasswordForm = Pick<Auth, 'password' | 'password_confirmation'>
 
+/** USERS */
+export const userSchema = authSchema.pick({
+    name: true,
+    email: true,
+}).extend({
+    _id: z.string()
+})
+export type User = z.infer<typeof userSchema>;
+
 /** TASKS */
 export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
@@ -50,3 +59,12 @@ export const dashboardProjectSchema = z.array(
 
 export type Project = z.infer<typeof ProjectSchema>;
 export type ProjectFormData = Pick<Project, 'projectName' | 'clientName' | 'description'>;
+
+/** TEAMS */
+export const teamMemberSchema = userSchema.pick({
+    _id: true,
+    email: true,
+    name: true,
+});
+export type TeamMember = z.infer<typeof teamMemberSchema>;
+export type TeamMemberForm = Pick<TeamMember, 'email'>;

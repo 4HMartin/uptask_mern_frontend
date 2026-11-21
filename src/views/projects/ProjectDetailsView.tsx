@@ -24,7 +24,7 @@ export default function ProjectDetailsVeiw() {
     if (data) return (
         <>
             <Link to={'/'} className={"text-slate-700 hover:text-purple-500 transition-colors"}>
-                {'< '}Back to projects
+                {'< '}Back to projects list
             </Link>
             <h1 className={"text-5xl font-black mt-2"}>{data.projectName}</h1>
             <p className={"text-2xl font-light text-gray-500 mt-5"}>{data.description}</p>
@@ -37,6 +37,10 @@ export default function ProjectDetailsVeiw() {
                 >
                     Add Task
                 </button>
+
+                <Link to={'team'} className={"bg-purple-400 hover:bg-purple-500 px-10 py-3 text-white text-xl font-bold cursor-pointer transition-colors"}>
+                    Contributors
+                </Link>
             </nav>
             <TaskList tasks={data.tasks} />
             <AddTaskModal />

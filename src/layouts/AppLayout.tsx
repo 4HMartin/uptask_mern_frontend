@@ -3,27 +3,22 @@ import {ToastContainer} from 'react-toastify';
 import Logo from "@/components/Logo.tsx";
 import NavMenu from "@/components/NavMenu.tsx";
 import {useAuth} from "@/hooks/useAuth.ts";
+import Spinner from "@/components/Spinner.tsx";
 
 export default function AppLayout() {
 
+    // Retrieve the authenticated user's data
     const {data, isError, isLoading} = useAuth();
-    if (isLoading) {
-        return (
-            <section className={"w-screen h-screen flex justify-center items-center"}>
-                <div className={"animate-spin"}>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5}
-                         stroke="currentColor" className="size-8">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5.636 5.636a9 9 0 1 0 12.728 0M12 3v9"/>
-                    </svg>
-                </div>
-            </section>
-        )
-    }
+    if (isLoading) return (
+        <section className={"w-screen h-screen flex justify-center items-center"}>
+            <Spinner />
+        </section>
+    );
     if (isError) {
         return <Navigate to="/auth/login"/>
     }
 
-    return (
+    if (data) return (
         <>
             <header className={"bg-gray-800 py-5"}>
                 <div className={"max-w-screen-2xl mx-auto flex flex-col lg:flex-row justify-between items-center"}>
@@ -33,7 +28,7 @@ export default function AppLayout() {
                         </Link>
                     </div>
 
-                    <NavMenu/>
+                    <NavMenu name={data.name} />
                 </div>
             </header>
 
