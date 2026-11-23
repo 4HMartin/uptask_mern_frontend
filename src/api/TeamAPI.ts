@@ -17,7 +17,7 @@ export async function findUserByEmail({projectId, formData}: {projectId: Project
 // POST - ADD USER TO PROJECT
 export async function addUserToProject({projectId, id}: {projectId: Project['_id'], id: TeamMember['_id']}) {
     try {
-        const { data } = await api.post(`/projects/${projectId}/team`, {id});
+        const { data } = await api.post<string>(`/projects/${projectId}/team`, {id});
         return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
@@ -34,6 +34,18 @@ export async function getTeamMembers(projectId: Project['_id']) {
         if (result.success) {
             return result.data
         }
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, {cause: error});
+        }
+    }
+}
+
+// DELETE - REMOVE MEMBER FROM TEAM BY ID
+export async function deleteMember({projectId, userId}: {projectId: Project['_id'], userId: TeamMember['_id']}) {
+    try {
+        const { data } = await api.delete<string>(`/projects/${projectId}/team/${userId}`);
+        return data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
             throw new Error(error.response.data.error, {cause: error});

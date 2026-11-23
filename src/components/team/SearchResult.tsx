@@ -1,4 +1,4 @@
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 import type {TeamMember} from "@/types";
 import {addUserToProject} from "@/api/TeamAPI.ts";
 import {toast} from "react-toastify";
@@ -11,6 +11,7 @@ type SearchResultProps = {
 
 export default function SearchResult({ user, reset }: SearchResultProps) {
 
+    const queryClient = useQueryClient();
     const params = useParams();
     const projectId = params.projectId!;
 
@@ -20,6 +21,7 @@ export default function SearchResult({ user, reset }: SearchResultProps) {
             toast.error(error.message);
         },
         onSuccess: (data) => {
+            queryClient.invalidateQueries({queryKey: ['projectTeam', projectId]});
             toast.success(data);
             reset();
         }

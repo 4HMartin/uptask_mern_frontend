@@ -1,23 +1,38 @@
 import {Link, Navigate, useNavigate, useParams} from "react-router-dom";
-import {useQuery} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import AddMemberModal from "@/components/team/AddMemberModal.tsx";
-import {getTeamMembers} from "@/api/TeamAPI.ts";
+import {deleteMember, getTeamMembers} from "@/api/TeamAPI.ts";
 import {Menu, Transition} from "@headlessui/react";
 import {EllipsisVerticalIcon} from "@heroicons/react/20/solid";
 import {Fragment} from "react";
 import Spinner from "@/components/Spinner.tsx";
+import {toast} from "react-toastify";
 
 export default function ProjectTeamView() {
 
+    const queryClient = useQueryClient();
     const navigate = useNavigate();
 
     const params = useParams();
     const projectId = params.projectId!;
 
+    // Query - Get team members
     const {data, isError, isLoading} = useQuery({
         queryKey: ['projectTeam', projectId],
         queryFn: () => getTeamMembers(projectId),
         retry: 1
+    })
+
+    // Mutation - Delete member from project
+    const mutation = useMutation({
+        mutationFn: deleteMember,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({queryKey: ['projectTeam', projectId]});
+            toast.success(data);
+        }
     })
 
     if (isLoading) return <div className={"w-full mt-6 flex justify-center"}><Spinner /></div>
@@ -62,7 +77,7 @@ export default function ProjectTeamView() {
                             <div className="flex shrink-0 items-center gap-x-6">
                                 <Menu as="div" className="relative flex-none">
                                     <Menu.Button className="-m-2.5 block p-2.5 text-gray-500 hover:text-gray-900">
-                                        <span className="sr-only">opciones</span>
+                                        <span className="sr-only">options</span>
                                         <EllipsisVerticalIcon className="h-9 w-9" aria-hidden="true" />
                                     </Menu.Button>
                                     <Transition
@@ -79,8 +94,9 @@ export default function ProjectTeamView() {
                                                 <button
                                                     type='button'
                                                     className='block px-3 py-1 text-sm leading-6 text-red-500'
+                                                    onClick={() => mutation.mutate({projectId, userId: member._id})}
                                                 >
-                                                    Eliminar del Proyecto
+                                                    Delete from project
                                                 </button>
                                             </Menu.Item>
                                         </Menu.Items>
@@ -91,7 +107,7 @@ export default function ProjectTeamView() {
                     ))}
                 </ul>
             ) : (
-                <p className='text-center py-20'>No hay miembros en este equipo</p>
+                <p className='text-center py-20'>There are no members on this team.</p>
             )}
 
             <AddMemberModal />
