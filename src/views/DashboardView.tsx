@@ -6,6 +6,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {deleteProject, getProjects} from "@/api/ProjectAPI.ts";
 import {toast} from "react-toastify";
 import {useAuth} from "@/hooks/useAuth.ts";
+import {isManager} from "@/utils/policies.ts";
+import Spinner from "@/components/Spinner.tsx";
 
 export default function DashboardView() {
 
@@ -28,7 +30,7 @@ export default function DashboardView() {
         }
     })
 
-    if (isLoading) return 'Loading...';
+    if (isLoading && authLoading) return <div className={"w-full flex justify-center"}><Spinner /></div>;
     if (data && userData) return (
         <>
             <h1 className={"text-5xl font-black"}>
@@ -52,7 +54,7 @@ export default function DashboardView() {
                             <div className="flex min-w-0 gap-x-4">
                                 <div className="min-w-0 flex-auto space-y-2">
                                     <div className={"mb-2"}>
-                                        {project.manager === userData._id ?
+                                        {isManager(project.manager, userData._id) ?
                                             <p className={"font-bold text-xs uppercase bg-indigo-50 text-indigo-500 border-2 border-indigo-500 rounded-lg inline-block py-1 px-5 tracking-wide"}>Manager</p> :
                                             <p className={"font-bold text-xs uppercase bg-green-50 text-green-500 border-2 border-green-500 rounded-lg inline-block py-1 px-5 tracking-wide"}>Team Member</p>
                                         }
@@ -68,6 +70,7 @@ export default function DashboardView() {
                                     </p>
                                 </div>
                             </div>
+
                             <div className="flex shrink-0 items-center gap-x-6">
                                 <Menu as="div" className="relative flex-none">
                                     <MenuButton className="-m-2.5 block p-2.5 text-gray-500 hover:text-gray-900">
@@ -88,7 +91,7 @@ export default function DashboardView() {
                                                 </Link>
                                             </MenuItem>
 
-                                            {project.manager === userData?._id &&
+                                            {isManager(project.manager, userData._id) &&
                                             <>
                                                 <MenuItem>
                                                     <Link to={`/projects/${project._id}/edit`}
