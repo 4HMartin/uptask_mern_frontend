@@ -7,6 +7,7 @@ import {toast} from "react-toastify";
 import {formatDate} from "@/utils/utils.ts";
 import {statusTranslations} from "@/locales";
 import type {TaskStatus} from "@/types";
+import NotesPanel from "@/components/notes/NotesPanel.tsx";
 
 export default function TaskModalDetails() {
 
@@ -90,20 +91,26 @@ export default function TaskModalDetails() {
                                     </DialogTitle>
                                     <p className='text-lg text-slate-500 mb-2'>{data.description}</p>
 
-                                    <p className='text-2xl text-slate-500 mb-2'>
-                                        Change Log
-                                    </p>
-                                    <ul className={"list-decimal"}>
-                                        {data.completedBy.map(( activityLog ) => (
-                                            <li key={activityLog._id}>
-                                                <span className={"font-bold text-slate-600 capitalize"}>
-                                                    {statusTranslations[activityLog.status]}
-                                                </span>
-                                                {' by: '}{activityLog.user.name}
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    {/* Change log */}
+                                    {data.completedBy.length ? (
+                                        <>
+                                            <p className='text-2xl text-slate-500 mb-2'>
+                                                Change Log
+                                            </p>
+                                            <ul className={"list-decimal"}>
+                                                {data.completedBy.map(( activityLog ) => (
+                                                    <li key={activityLog._id}>
+                                                        <span className={"font-bold text-slate-600 capitalize"}>
+                                                            {statusTranslations[activityLog.status]}
+                                                        </span>
+                                                        {' by: '}{activityLog.user.name}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    ): null}
 
+                                    {/* Task status */}
                                     <div className='my-5 space-y-3'>
                                         <label className='font-bold'>Actual status:</label>
 
@@ -118,6 +125,9 @@ export default function TaskModalDetails() {
                                             ))}
                                         </select>
                                     </div>
+
+                                    {/* Notes section */}
+                                    <NotesPanel />
                                 </DialogPanel>
                             </TransitionChild>
                         </div>

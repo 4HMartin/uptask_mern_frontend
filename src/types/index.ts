@@ -25,6 +25,16 @@ export const userSchema = authSchema.pick({
 })
 export type User = z.infer<typeof userSchema>;
 
+/** NOTES */
+export const noteSchema = z.object({
+    _id: z.string(),
+    content: z.string(),
+    createdBy: z.string(),
+    task: z.string(),
+});
+export type Note = z.infer<typeof noteSchema>;
+export type NoteFormData = Pick<Note, 'content'>;
+
 /** TASKS */
 export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
