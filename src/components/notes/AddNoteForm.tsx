@@ -1,17 +1,41 @@
 import {useForm} from "react-hook-form";
 import type {NoteFormData} from "@/types";
 import ErrorMessage from "@/components/ErrorMessage.tsx";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {createNote} from "@/api/NoteAPI.ts";
+import {toast} from "react-toastify";
+import {useLocation, useParams} from "react-router-dom";
 
 export default function AddNoteForm() {
+
+    const params = useParams();
+    const projectId = params.projectId!;
+
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const taskId = searchParams.get("viewTask")!;
+
+    const queryClient = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: createNote,
+        onError: (error) => {
+            toast.error(error.message);
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({queryKey: ['task', taskId]});
+            toast.success(data);
+            reset();
+        }
+    })
 
     const initialValues: NoteFormData = {
         content: "",
     }
 
-    const {register, handleSubmit, formState: {errors}} = useForm({defaultValues: initialValues});
+    const {register, handleSubmit, reset, formState: {errors}} = useForm({defaultValues: initialValues});
 
     const handleAddNote = (formData: NoteFormData) => {
-        console.log(formData);
+        mutation.mutate({projectId, taskId, formData});
     }
 
     return (
@@ -27,7 +51,7 @@ export default function AddNoteForm() {
                     id="content"
                     placeholder="Add Note"
                     className={"w-full p-3 border border-gray-300"}
-                    {...register("content")}
+                    {...register("content", { required: "Note content is required" })}
                 />
                 {errors.content && (<ErrorMessage>{errors.content.message}</ErrorMessage>)}
             </div>

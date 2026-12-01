@@ -94,7 +94,7 @@ export default function TaskModalDetails() {
                                     {/* Change log */}
                                     {data.completedBy.length ? (
                                         <>
-                                            <p className='text-2xl text-slate-500 mb-2'>
+                                            <p className='font-bold text-2xl text-slate-600 my-5'>
                                                 Change Log
                                             </p>
                                             <ul className={"list-decimal"}>
@@ -127,7 +127,7 @@ export default function TaskModalDetails() {
                                     </div>
 
                                     {/* Notes section */}
-                                    <NotesPanel />
+                                    <NotesPanel notes={data.notes} />
                                 </DialogPanel>
                             </TransitionChild>
                         </div>
