@@ -18,7 +18,7 @@ export default function ConfirmAccountView() {
         },
         onSuccess: (data) => {
             toast.success(data);
-            navigate("/login");
+            navigate("/auth/login");
         }
     })
 

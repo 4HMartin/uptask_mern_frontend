@@ -1,6 +1,9 @@
 import { useForm } from "react-hook-form"
 import ErrorMessage from "../ErrorMessage"
 import type {User, UserProfileForm} from "@/types";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {updateProfile} from "@/api/ProfileAPI.ts";
+import {toast} from "react-toastify";
 
 type ProfileFormProps = {
     data: User
@@ -9,9 +12,17 @@ type ProfileFormProps = {
 export default function ProfileForm({ data }: ProfileFormProps) {
     const { register, handleSubmit, formState: { errors } } = useForm({ defaultValues: data })
 
-    const handleEditProfile = (formData: UserProfileForm) => {
-        console.log(formData);
-    }
+    const queryClient = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: updateProfile,
+        onError: error => toast.error(error.message),
+        onSuccess: (data) => {
+            toast.success(data);
+            queryClient.invalidateQueries({ queryKey: ['user']});
+        }
+    })
+
+    const handleEditProfile = (formData: UserProfileForm) => mutation.mutate(formData);
 
     return (
         <>
