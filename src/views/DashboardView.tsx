@@ -1,34 +1,25 @@
 import { Fragment } from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react';
 import { EllipsisVerticalIcon } from '@heroicons/react/20/solid';
-import { Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {deleteProject, getProjects} from "@/api/ProjectAPI.ts";
-import {toast} from "react-toastify";
+import {Link, useLocation, useNavigate} from 'react-router-dom';
+import { useQuery } from "@tanstack/react-query";
+import {getProjects} from "@/api/ProjectAPI.ts";
 import {useAuth} from "@/hooks/useAuth.ts";
 import {isManager} from "@/utils/policies.ts";
 import Spinner from "@/components/Spinner.tsx";
+import DeleteProjectModal from "@/components/projects/DeleteProjectModal.tsx";
 
 export default function DashboardView() {
 
     const { data: userData, isLoading: authLoading } = useAuth();
 
-    const queryClient = useQueryClient();
     const { data, isLoading } = useQuery({
         queryKey: ['projects'],
         queryFn: getProjects
     })
 
-    const { mutate } = useMutation({
-        mutationFn: deleteProject,
-        onError: (error) => {
-            toast.error(error.message);
-        },
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ['projects'] });
-            toast.success(data);
-        }
-    })
+    const navigate = useNavigate();
+    const location = useLocation();
 
     if (isLoading && authLoading) return <div className={"w-full flex justify-center"}><Spinner /></div>;
     if (data && userData) return (
@@ -103,7 +94,7 @@ export default function DashboardView() {
                                                     <button
                                                         type='button'
                                                         className='block px-3 py-1 text-sm leading-6 text-red-500'
-                                                        onClick={() => { mutate(project._id) }}
+                                                        onClick={() => { navigate(location.pathname + `?deleteProject=${project._id}`) }}
                                                     >
                                                         Delete Project
                                                     </button>
@@ -125,6 +116,8 @@ export default function DashboardView() {
                     </Link>
                 </p>
             )}
+
+            <DeleteProjectModal />
         </>
     )
 }
