@@ -6,6 +6,7 @@ import {useNavigate, useParams} from "react-router-dom";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteTask} from "@/api/TaskAPI.ts";
 import {toast} from "react-toastify";
+import {useDraggable} from "@dnd-kit/core";
 
 type TaskCardProps = {
     task: Task;
@@ -14,6 +15,10 @@ type TaskCardProps = {
 
 export default function TaskCard({ task, canEdit }: TaskCardProps) {
 
+    // DnD Kit - Drag and drop
+    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+        id: task._id
+    })
     const navigate = useNavigate();
 
     const params = useParams();
@@ -31,9 +36,19 @@ export default function TaskCard({ task, canEdit }: TaskCardProps) {
         }
     })
 
+    const style = transform ? {
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`
+    } : undefined;
+
     return (
         <li className="p-5 bg-white border border-slate-300 flex justify-between gap-3">
-            <div className={"min-w-0 flex flex-col gap-y-4"}>
+            <div
+                {...attributes}
+                {...listeners}
+                ref={setNodeRef}
+                style={style}
+                className={"min-w-0 flex flex-col gap-y-4"}
+            >
                 <button
                     type={"button"}
                     className={"text-xl font-bold text-slate-600 text-left"}
@@ -44,7 +59,7 @@ export default function TaskCard({ task, canEdit }: TaskCardProps) {
                 <p className="text-slate-500">{task.description}</p>
             </div>
 
-            <div className="flex shrink-0  gap-x-6">
+            <div className="flex shrink-0 gap-x-6">
                 <Menu as="div" className="relative flex-none">
                     <MenuButton className="-m-2.5 block p-2.5 text-gray-500 hover:text-gray-900">
                         <span className="sr-only">Options</span>

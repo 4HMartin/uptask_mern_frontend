@@ -38,7 +38,7 @@ export default function NoteDetail({ note }: NoteDetailProps) {
     if (isLoading) return <div className={"w-full flex justify-center"}><Spinner /></div>;
 
     return (
-        <div className={"p-3 flex justify-between items-center"}>
+        <div key={note._id} className={"p-3 flex justify-between items-center"}>
             <div>
                 <p>
                     {note.content} - by: <span className={"font-bold"}>{note.createdBy.name}</span>

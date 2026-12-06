@@ -15,7 +15,7 @@ export default function NotesPanel({ notes }: NotesPanelProps) {
                 {notes.length ? (
                     <>
                         <p className={"font-bold text-2xl text-slate-600 my-5"}>Notes:</p>
-                        {notes.map((note) => <NoteDetail note={note} />)}
+                        {notes.map((note) => <NoteDetail key={note._id} note={note} />)}
                     </>
                 ) : <p className={"text-gray-500 text-center pt-3"}>There are no notes yet</p>}
             </div>
