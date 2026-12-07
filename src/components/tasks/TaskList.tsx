@@ -1,4 +1,4 @@
-import type {Task, TaskStatus} from "../../types";
+import type {Project, TaskProject, TaskStatus} from "../../types";
 import TaskCard from "./TaskCard.tsx";
 import {statusTranslations} from "@/locales";
 import DropTask from "@/components/tasks/DropTask.tsx";
@@ -9,12 +9,12 @@ import {toast} from "react-toastify";
 import {useParams} from "react-router-dom";
 
 type TaskListProps = {
-    tasks: Task[];
+    tasks: TaskProject[];
     canEdit: boolean;
 }
 
 type GroupedTask = {
-    [key: string]: Task[]
+    [key: string]: TaskProject[]
 }
 
 const initialStatusGroups: GroupedTask = {
@@ -47,7 +47,6 @@ export default function TaskList({ tasks, canEdit }: TaskListProps) {
         onSuccess: (data) => {
             toast.success(data);
             queryClient.invalidateQueries({ queryKey: ['project', projectId] });
-            // queryClient.invalidateQueries({ queryKey: ['task', taskId] });
         }
     });
 
@@ -64,6 +63,24 @@ export default function TaskList({ tasks, canEdit }: TaskListProps) {
             const taskId = active.id.toString();
             const status = over.id as TaskStatus;
             mutate({projectId, taskId, status});
+
+            // Optimistic update - Update state manually via setQueryData method
+            queryClient.setQueryData(['project', projectId], (prevData: Project) => {
+                const updatedTasks = prevData.tasks.map((task) => {
+                    if (task._id === taskId) {
+                        return {
+                            ...task,
+                            status
+                        }
+                    }
+                    return task
+                })
+
+                return {
+                    ...prevData,
+                    tasks: updatedTasks
+                }
+            })
         }
     }
 

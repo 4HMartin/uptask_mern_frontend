@@ -1,4 +1,4 @@
-import type {Task} from "@/types";
+import type {TaskProject} from "@/types";
 import {Menu, MenuButton, MenuItem, MenuItems, Transition} from "@headlessui/react";
 import {EllipsisVerticalIcon} from "@heroicons/react/20/solid";
 import {Fragment} from "react";
@@ -9,7 +9,7 @@ import {toast} from "react-toastify";
 import {useDraggable} from "@dnd-kit/core";
 
 type TaskCardProps = {
-    task: Task;
+    task: TaskProject;
     canEdit: boolean;
 }
 
@@ -37,7 +37,13 @@ export default function TaskCard({ task, canEdit }: TaskCardProps) {
     })
 
     const style = transform ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`
+        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        padding: "1.25rem",
+        backgroundColor: "#FFF",
+        width: "400px",
+        display: "flex",
+        borderWidth: "1px",
+        borderColor: "rgb(203 213 225 / var(--tw-border-opacity))"
     } : undefined;
 
     return (
@@ -47,11 +53,11 @@ export default function TaskCard({ task, canEdit }: TaskCardProps) {
                 {...listeners}
                 ref={setNodeRef}
                 style={style}
-                className={"min-w-0 flex flex-col gap-y-4"}
+                className={"min-w-0 flex flex-col gap-y-4 cursor-grab"}
             >
                 <button
                     type={"button"}
-                    className={"text-xl font-bold text-slate-600 text-left"}
+                    className={"text-xl font-bold text-slate-600 text-left cursor-grab"}
                     onClick={() => navigate(location.pathname + `?viewTask=${task._id}`)}
                 >
                     {task.name}

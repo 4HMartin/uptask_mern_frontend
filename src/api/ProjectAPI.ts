@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import {dashboardProjectSchema, ProjectSchema, type ProjectFormData, type Project} from "@/types";
+import {dashboardProjectSchema, ProjectSchema, type ProjectFormData, type Project, editProjectSchema} from "@/types";
 import {isAxiosError} from "axios";
 
 // POST - CREATE A NEW PROJECT
@@ -29,17 +29,31 @@ export async function getProjects(){
     }
 }
 
-// GET - GET PROJECT BY ID
+// GET - GET PROJECT BY ID - FOR EDIT PROJECT VIEW
 export async function getProjectById(projectId: Project['_id']){
     try {
         const { data } = await api.get(`/projects/${projectId}`);
-        return data;
-        // console.log(data);
-        // const response = ProjectSchema.safeParse(data);
-        // console.log(response);
-        // if (response.success) {
-        //     return response.data;
-        // }
+        const response = editProjectSchema.safeParse(data);
+        if (response.success) {
+            return response.data;
+        }
+    } catch (error) {
+        if(isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.error, { cause: error });
+        }
+    }
+}
+
+// GET - GET PROJECT BY ID - FOR PROJECT DETAILS VIEWS
+export async function getFullProject(projectId: Project['_id']){
+    try {
+        const { data } = await api.get(`/projects/${projectId}`);
+        console.log(data);
+        const response = ProjectSchema.safeParse(data);
+            console.log(response);
+        if (response.success) {
+            return response.data;
+        }
     } catch (error) {
         if(isAxiosError(error) && error.response) {
             throw new Error(error.response.data.error, { cause: error });

@@ -42,26 +42,34 @@ export type NoteFormData = Pick<Note, 'content'>;
 
 /** TASKS */
 export const TaskStatusSchema = z.enum(["pending","onHold","inProgress","underReview","completed"]);
-export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 export const TaskSchema = z.object({
     _id: z.string(),
     name: z.string(),
     description: z.string(),
     project: z.string(),
     status: TaskStatusSchema,
-    notes: z.array(noteSchema.extend({
-        createdBy: userSchema
-    })),
     completedBy: z.array(z.object({
         _id: z.string(),
         user: userSchema,
         status: TaskStatusSchema,
     })),
+    notes: z.array(noteSchema.extend({
+        createdBy: userSchema
+    })),
     createdAt: z.string(),
     updatedAt: z.string(),
 });
+export const TaskProjectSchema = TaskSchema.pick({
+    _id: true,
+    name: true,
+    description: true,
+    status: true,
+})
+
+export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 export type Task = z.infer<typeof TaskSchema>;
 export type TaskFormData = Pick<Task, "name" | "description">;
+export type TaskProject = z.infer<typeof TaskProjectSchema>;
 
 /** PROJECTS */
 export const ProjectSchema = z.object({
@@ -69,8 +77,9 @@ export const ProjectSchema = z.object({
     projectName: z.string(),
     clientName: z.string(),
     description: z.string(),
-    tasks: z.array(TaskSchema),
+    tasks: z.array(TaskProjectSchema),
     manager: z.string(),
+    team: z.array(z.string())
 });
 export const dashboardProjectSchema = z.array(
     ProjectSchema.pick({
@@ -81,6 +90,11 @@ export const dashboardProjectSchema = z.array(
         manager: true,
     })
 )
+export const editProjectSchema = ProjectSchema.pick({
+    projectName: true,
+    clientName: true,
+    description: true,
+})
 
 export type Project = z.infer<typeof ProjectSchema>;
 export type ProjectFormData = Pick<Project, 'projectName' | 'clientName' | 'description'>;

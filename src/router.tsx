@@ -15,6 +15,7 @@ import ProjectTeamView from "@/views/projects/ProjectTeamView.tsx";
 import ProfileLayout from "@/layouts/ProfileLayout.tsx";
 import ProfileView from "@/views/profile/ProfileView.tsx";
 import ChangePasswordView from "@/views/profile/ChangePasswordView.tsx";
+import NotFound from "@/views/404/NotFound.tsx";
 
 export default function Router(){
     return (
@@ -38,6 +39,11 @@ export default function Router(){
                     <Route path="/auth/request-code" element={<RequestNewCodeView />} />
                     <Route path="/auth/forgot-password" element={<ForgotPasswordView />} />
                     <Route path="/auth/new-password" element={<NewPasswordView />} />
+                </Route>
+                <Route element={<AuthLayout />}>
+                    <Route path="*" element={<NotFound />} />
+                    {/* Alternative */}
+                    {/*<Route path="/404" element={<NotFound />} />*/}
                 </Route>
             </Routes>
         </BrowserRouter>
