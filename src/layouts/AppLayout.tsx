@@ -32,15 +32,15 @@ export default function AppLayout() {
                 </div>
             </header>
 
-            <section className={"max-w-screen-2xl mx-auto mt-10 p-5"}>
+            <section className={"max-w-screen-2xl min-h-[70vh] mx-auto mt-10 p-5"}>
                 <Outlet/>
             </section>
 
             <footer className={"py-5"}>
                 <p className={"text-center"}>
-                    UpTask practice project by Heber Martin Rodriguez [
+                    MERN · UpTask practice project by Heber Martin Rodriguez [
                     <a href={"https://4hmartin.com/"} target={"_blank"} className={"text-fuchsia-900"}>4hmartin.com</a>
-                    ] - {new Date().getFullYear()}
+                    ] · {new Date().getFullYear()}
                 </p>
             </footer>
 
