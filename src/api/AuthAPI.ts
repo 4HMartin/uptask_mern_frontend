@@ -55,7 +55,7 @@ export async function authenticateUser(formData: UserLoginForm) {
         const response = await api.post<string>(url, formData);
         // Save jwt on localStorage
         localStorage.setItem("AUTH_TOKEN", response.data);
-        return response.data;
+        return response.status;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
             throw new Error(error.response.data, {cause: error});

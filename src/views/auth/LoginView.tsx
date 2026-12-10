@@ -2,13 +2,13 @@ import { useForm } from "react-hook-form";
 import type { UserLoginForm } from "@/types";
 import {useMutation} from "@tanstack/react-query";
 import ErrorMessage from "@/components/ErrorMessage";
-import {Link, useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {authenticateUser} from "@/api/AuthAPI.ts";
 import {toast} from "react-toastify";
 
 export default function LoginView() {
 
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
 
     const { mutate } = useMutation({
         mutationFn: authenticateUser,
@@ -16,9 +16,10 @@ export default function LoginView() {
             toast.error(error.message);
         },
         onSuccess: () => {
-            navigate("/");
+            location.pathname = "/";
         }
     })
+
 
     const initialValues: UserLoginForm = {
         email: '',
