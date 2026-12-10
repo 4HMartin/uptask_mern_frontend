@@ -22,8 +22,8 @@ export default function LoginView() {
 
 
     const initialValues: UserLoginForm = {
-        email: '',
-        password: '',
+        email: 'uptask@4hmartin.com',
+        password: 'Guest_user!',
     }
     const { register, handleSubmit, formState: { errors } } = useForm({ defaultValues: initialValues })
 
@@ -38,10 +38,15 @@ export default function LoginView() {
             </p>
             <form
                 onSubmit={handleSubmit(handleLogin)}
-                className="space-y-8 p-10 mt-10 bg-white"
+                className="space-y-4 p-10 mt-10 bg-white"
                 noValidate
             >
-                <div className="flex flex-col gap-5">
+                <div className={"flex flex-col gap-1"}>
+                    <p className={"font-bold text-fuchsia-500"}>Guest user credentials</p>
+                    <p><span className={"font-bold text-slate-600"}>Email: </span>uptask@4hmartin.com</p>
+                    <p><span className={"font-bold text-slate-600"}>Password: </span>Guest_user!</p>
+                </div>
+                <div className="flex flex-col gap-1">
                     <label
                         className="font-normal text-2xl"
                     >Email</label>
@@ -64,7 +69,7 @@ export default function LoginView() {
                     )}
                 </div>
 
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-1">
                     <label
                         className="font-normal text-2xl"
                     >Password</label>

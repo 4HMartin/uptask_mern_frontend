@@ -4,6 +4,7 @@ import type {User, UserProfileForm} from "@/types";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {updateProfile} from "@/api/ProfileAPI.ts";
 import {toast} from "react-toastify";
+import loading = toast.loading;
 
 type ProfileFormProps = {
     data: User
@@ -22,7 +23,13 @@ export default function ProfileForm({ data }: ProfileFormProps) {
         }
     })
 
-    const handleEditProfile = (formData: UserProfileForm) => mutation.mutate(formData);
+    const handleEditProfile = (formData: UserProfileForm) => {
+        if (data.email === 'uptask@4hmartin.com') {
+            toast.error('Action disabled for Guest User!');
+        } else {
+            mutation.mutate(formData);
+        }
+    }
 
     return (
         <>
@@ -81,8 +88,12 @@ export default function ProfileForm({ data }: ProfileFormProps) {
                     <input
                         type="submit"
                         value='Save Changes'
-                        className="bg-fuchsia-600 w-full p-3 text-white uppercase font-bold hover:bg-fuchsia-700 cursor-pointer transition-colors"
+                        disabled={data.email === 'uptask@4hmartin.com'}
+                        className="bg-fuchsia-600 w-full p-3 text-white uppercase font-bold hover:bg-fuchsia-700 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     />
+                    {data.email === 'uptask@4hmartin.com' && (
+                        <p  className={"text-red-500"}>Action disabled for Guest User.</p>
+                    )}
                 </form>
             </div>
         </>

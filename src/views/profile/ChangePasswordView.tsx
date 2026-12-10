@@ -4,8 +4,12 @@ import type {UpdateCurrentPasswordForm} from "@/types";
 import {useMutation} from "@tanstack/react-query";
 import {changePassword} from "@/api/ProfileAPI.ts";
 import {toast} from "react-toastify";
+import {useAuth} from "@/hooks/useAuth.ts";
 
 export default function ChangePasswordView() {
+
+    const user = useAuth();
+
     const initialValues: UpdateCurrentPasswordForm = {
         current_password: '',
         password: '',
@@ -21,7 +25,13 @@ export default function ChangePasswordView() {
     });
 
     const password = watch('password');
-    const handleChangePassword = (formData: UpdateCurrentPasswordForm) => mutation.mutate(formData);
+    const handleChangePassword = (formData: UpdateCurrentPasswordForm) => {
+        if (user.data!.email === 'uptask@4hmartin.com') {
+            toast.error('Action disabled for Guest User!');
+        } else {
+            mutation.mutate(formData);
+        }
+    }
 
     return (
         <>
@@ -100,8 +110,12 @@ export default function ChangePasswordView() {
                     <input
                         type="submit"
                         value='Change Password'
-                        className="bg-fuchsia-600 w-full p-3 text-white uppercase font-bold hover:bg-fuchsia-700 cursor-pointer transition-colors"
+                        disabled={user.data!.email === 'uptask@4hmartin.com'}
+                        className="bg-fuchsia-600 w-full p-3 text-white uppercase font-bold hover:bg-fuchsia-700 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     />
+                    {user.data!.email === 'uptask@4hmartin.com' && (
+                        <p className={"text-red-500"}>Action disabled for Guest User.</p>
+                    )}
                 </form>
             </div>
         </>
