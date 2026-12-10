@@ -8,6 +8,7 @@ import {useAuth} from "@/hooks/useAuth.ts";
 import {isManager} from "@/utils/policies.ts";
 import Spinner from "@/components/Spinner.tsx";
 import DeleteProjectModal from "@/components/projects/DeleteProjectModal.tsx";
+import {toast} from "react-toastify";
 
 export default function DashboardView() {
 
@@ -20,6 +21,14 @@ export default function DashboardView() {
 
     const navigate = useNavigate();
     const location = useLocation();
+
+    const handleDeleteProject = (projectId: string) => {
+        if (userData?.email === 'uptask@4hmartin.com') {
+            toast.error('Nice try...')
+        } else {
+            navigate(location.pathname + `?deleteProject=${projectId}`)
+        }
+    }
 
     if (isLoading && authLoading) return <div className={"w-full flex justify-center"}><Spinner /></div>;
     if (data && userData) return (
@@ -93,8 +102,9 @@ export default function DashboardView() {
                                                 <MenuItem>
                                                     <button
                                                         type='button'
-                                                        className='block px-3 py-1 text-sm leading-6 text-red-500'
-                                                        onClick={() => { navigate(location.pathname + `?deleteProject=${project._id}`) }}
+                                                        disabled={userData.email === 'uptask@4hmartin.com'}
+                                                        className='block px-3 py-1 text-sm leading-6 text-red-500 disabled:opacity-40 disabled:cursor-not-allowed'
+                                                        onClick={() => handleDeleteProject(project._id)}
                                                     >
                                                         Delete Project
                                                     </button>
