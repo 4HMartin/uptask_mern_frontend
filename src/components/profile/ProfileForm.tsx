@@ -4,7 +4,6 @@ import type {User, UserProfileForm} from "@/types";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {updateProfile} from "@/api/ProfileAPI.ts";
 import {toast} from "react-toastify";
-import loading = toast.loading;
 
 type ProfileFormProps = {
     data: User
