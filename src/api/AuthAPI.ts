@@ -52,13 +52,13 @@ export async function requestConfirmationCode(formData: RequestConfirmationCodeF
 export async function authenticateUser(formData: UserLoginForm) {
     try {
         const url = `/auth/login`;
-        const { data } = await api.post<string>(url, formData);
+        const response = await api.post<string>(url, formData);
         // Save jwt on localStorage
-        localStorage.setItem("AUTH_TOKEN", data);
-        return data;
+        localStorage.setItem("AUTH_TOKEN", response.data);
+        return response.data;
     } catch (error) {
         if (isAxiosError(error) && error.response) {
-            throw new Error(error.response.data.error, {cause: error});
+            throw new Error(error.response.data, {cause: error});
         }
     }
 }
