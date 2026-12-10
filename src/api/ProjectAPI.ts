@@ -48,9 +48,7 @@ export async function getProjectById(projectId: Project['_id']){
 export async function getFullProject(projectId: Project['_id']){
     try {
         const { data } = await api.get(`/projects/${projectId}`);
-        console.log(data);
         const response = ProjectSchema.safeParse(data);
-            console.log(response);
         if (response.success) {
             return response.data;
         }
